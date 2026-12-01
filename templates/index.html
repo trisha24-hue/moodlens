@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodLens: Real-Time Facial Emotion Detection & Mood suggestions</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-face-laugh-beam pulse-logo"></i>
+                <h1>Mood<span>Lens</span></h1>
+            </div>
+            <div class="header-status">
+                <span class="pulse-indicator"></span> Live Facial Analytics
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Column: Camera Feed -->
+            <section class="card camera-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-video"></i> Live Camera Feed</h2>
+                    <div class="cam-badge" id="cam-badge">Active</div>
+                </div>
+                <div class="video-container" id="video-container">
+                    <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Live Webcam Feed">
+                    <div class="scanning-reticle"></div>
+                </div>
+                <div class="camera-controls">
+                    <button id="btn-snapshot" class="btn btn-secondary">
+                        <i class="fa-solid fa-camera"></i> Capture Snapshot
+                    </button>
+                    <div class="tts-control">
+                        <span class="control-label"><i class="fa-solid fa-volume-high"></i> Voice Suggestions</span>
+                        <label class="switch">
+                            <input type="checkbox" id="tts-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Emotion Analysis & Suggestions -->
+            <section class="card suggestion-card" id="suggestion-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Mood Analysis</h2>
+                    <div class="confidence-badge" id="confidence-badge">0% Match</div>
+                </div>
+                
+                <div class="emotion-display">
+                    <div class="emotion-emoji" id="emotion-emoji">😐</div>
+                    <div class="emotion-details">
+                        <span class="sub-label">Current Mood</span>
+                        <h3 id="emotion-name">Neutral</h3>
+                    </div>
+                </div>
+
+                <!-- Confidence Bar -->
+                <div class="progress-container">
+                    <div class="progress-labels">
+                        <span>Confidence</span>
+                        <span id="confidence-percentage">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="confidence-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Suggestion Phrase -->
+                <div class="phrase-bubble">
+                    <i class="fa-solid fa-quote-left quote-icon"></i>
+                    <p id="phrase-text">Analyzing your facial expressions... Please look at the camera.</p>
+                </div>
+
+                <!-- Music Suggestions Panel -->
+                <div class="spotify-player-container">
+                    <div class="section-title">
+                        <h4><i class="fa-solid fa-music"></i> Recommended Music for Your Mood</h4>
+                    </div>
+                    <div id="spotify-embed-wrapper">
+                        <!-- Spotify iframe is injected dynamically -->
+                        <div class="spotify-placeholder">
+                            <i class="fa-brands fa-spotify spotify-icon"></i>
+                            <p>Loading curated playlist...</p>
+                        </div>
+                    </div>
+                    <!-- Direct Music links fallback for easy play -->
+                    <div class="music-links-bar" style="margin-top: 10px; display: flex; gap: 10px; justify-content: space-between;">
+                        <a id="lnk-spotify" href="#" target="_blank" class="btn btn-secondary" style="flex: 1; justify-content: center; font-size: 0.8rem; padding: 0.5rem;">
+                            <i class="fa-brands fa-spotify" style="color: #1DB954;"></i> Play on Spotify
+                        </a>
+                        <a id="lnk-youtube" href="#" target="_blank" class="btn btn-secondary" style="flex: 1; justify-content: center; font-size: 0.8rem; padding: 0.5rem;">
+                            <i class="fa-brands fa-youtube" style="color: #FF0000;"></i> Play on YouTube
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Section: Tabs Grid -->
+        <section class="card tabs-card">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="tab-tips">
+                    <i class="fa-solid fa-heart-pulse"></i> Wellness Advice
+                </button>
+                <button class="tab-btn" data-tab="tab-stats">
+                    <i class="fa-solid fa-chart-pie"></i> Emotion Distribution
+                </button>
+                <button class="tab-btn" data-tab="tab-history">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Session History
+                </button>
+            </div>
+            
+            <div class="tab-content active" id="tab-tips">
+                <div class="wellness-content">
+                    <div class="tip-card">
+                        <div class="tip-header">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <h4>Interactive Action Tip</h4>
+                        </div>
+                        <p id="tip-text">Set a task for the next 30 minutes. You have the perfect focus to get things done!</p>
+                    </div>
+
+                    <!-- Guided Breathing Exercise (Visible for Stress States) -->
+                    <div class="breathing-guide-wrapper" id="breathing-guide-wrapper">
+                        <div class="breathing-circle-container">
+                            <div class="breathing-circle" id="breathing-circle"></div>
+                            <div class="breathing-instruction" id="breathing-instruction">Breathe In</div>
+                        </div>
+                        <div class="breathing-meta">
+                            <h4>Stress Recovery Assist</h4>
+                            <p>Follow the expanding circle. Inhale as it grows, hold at peak, and exhale as it shrinks. Let the tension fade.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-stats">
+                <div class="chart-container">
+                    <canvas id="emotionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-history">
+                <div class="history-list-wrapper">
+                    <ul class="history-list" id="history-list">
+                        <li class="history-item placeholder-item">
+                            <span class="time">--:--:--</span>
+                            <span class="mood">Session started</span>
+                            <span class="details">Webcam monitoring online</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
